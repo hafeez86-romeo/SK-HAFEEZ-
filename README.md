@@ -28,4 +28,4 @@ Through this project, I improved my skills in:
 - Styling with CSS
 - Adding functionality using JavaScript
 
-## 👩‍💻 Author : SK HAFEEZ 
+## 👩‍💻 Author : SK HAFEEZ
