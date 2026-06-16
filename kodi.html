@@ -1,0 +1,399 @@
+```html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Neo Gallery Pro</title>
+
+<style>
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+font-family:'Segoe UI',sans-serif;
+}
+
+body{
+background:linear-gradient(135deg,#0f172a,#1e293b);
+min-height:100vh;
+color:white;
+}
+
+header{
+padding:30px 20px;
+text-align:center;
+}
+
+header h1{
+font-size:3rem;
+background:linear-gradient(90deg,#06b6d4,#8b5cf6);
+-webkit-background-clip:text;
+-webkit-text-fill-color:transparent;
+margin-bottom:15px;
+}
+
+.search{
+width:min(500px,90%);
+padding:14px;
+border:none;
+outline:none;
+border-radius:30px;
+font-size:16px;
+}
+
+.filters{
+display:flex;
+justify-content:center;
+flex-wrap:wrap;
+gap:10px;
+padding:20px;
+}
+
+.filters button{
+padding:10px 18px;
+border:none;
+border-radius:25px;
+cursor:pointer;
+background:rgba(255,255,255,.1);
+color:white;
+backdrop-filter:blur(10px);
+transition:.3s;
+}
+
+.filters button:hover{
+background:#06b6d4;
+transform:translateY(-2px);
+}
+
+.gallery{
+display:grid;
+grid-template-columns:repeat(auto-fit,minmax(280px,1fr));
+gap:25px;
+padding:30px;
+}
+
+.card{
+background:rgba(255,255,255,.08);
+backdrop-filter:blur(12px);
+border-radius:20px;
+overflow:hidden;
+cursor:pointer;
+transition:.4s;
+box-shadow:0 10px 30px rgba(0,0,0,.3);
+}
+
+.card:hover{
+transform:translateY(-10px);
+}
+
+.card img{
+width:100%;
+height:250px;
+object-fit:cover;
+transition:.4s;
+}
+
+.card:hover img{
+transform:scale(1.05);
+}
+
+.info{
+padding:15px;
+}
+
+.info h3{
+margin-bottom:10px;
+}
+
+.tag{
+display:inline-block;
+padding:6px 12px;
+background:#06b6d4;
+border-radius:20px;
+font-size:12px;
+}
+
+.modal{
+display:none;
+position:fixed;
+inset:0;
+background:rgba(0,0,0,.95);
+justify-content:center;
+align-items:center;
+z-index:9999;
+}
+
+.modal img{
+max-width:90%;
+max-height:90%;
+border-radius:15px;
+}
+
+.close{
+position:absolute;
+top:20px;
+right:30px;
+font-size:40px;
+cursor:pointer;
+color:white;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+<h1>📸 Neo Gallery Pro</h1>
+
+<input
+type="text"
+id="search"
+class="search"
+placeholder="Search images..."
+>
+</header>
+
+<div class="filters">
+<button onclick="filterGallery('All')">All</button>
+<button onclick="filterGallery('Nature')">🌿 Nature</button>
+<button onclick="filterGallery('Travel')">✈️ Travel</button>
+<button onclick="filterGallery('Cars')">🚗 Cars</button>
+<button onclick="filterGallery('Tech')">💻 Tech</button>
+</div>
+
+<div class="gallery" id="gallery"></div>
+
+<div class="modal" id="modal">
+<span class="close" onclick="closeModal()">✖</span>
+<img id="modalImg">
+</div>
+
+<script>
+
+const images = [
+
+/* Nature (8) */
+{
+title:"Mountain Lake",
+cat:"Nature",
+src:"https://images.unsplash.com/photo-1501785888041-af3ef285b470?auto=format&fit=crop&w=1600&q=100"
+},
+{
+title:"Forest Waterfall",
+cat:"Nature",
+src:"https://images.unsplash.com/photo-1441974231531-c6227db76b6e?auto=format&fit=crop&w=1600&q=100"
+},
+{
+title:"Snow Mountains",
+cat:"Nature",
+src:"https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?auto=format&fit=crop&w=1600&q=100"
+},
+{
+title:"Green Valley",
+cat:"Nature",
+src:"https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=1600&q=100"
+},
+{
+title:"Sunrise Peak",
+cat:"Nature",
+src:"https://images.unsplash.com/photo-1470770841072-f978cf4d019e?auto=format&fit=crop&w=1600&q=100"
+},
+{
+title:"River Forest",
+cat:"Nature",
+src:"https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?auto=format&fit=crop&w=1600&q=100"
+},
+{
+title:"Nature Trail",
+cat:"Nature",
+src:"https://images.unsplash.com/photo-1448375240586-882707db888b?auto=format&fit=crop&w=1600&q=100"
+},
+{
+title:"Autumn Trees",
+cat:"Nature",
+src:"https://images.unsplash.com/photo-1502082553048-f009c37129b9?auto=format&fit=crop&w=1600&q=100"
+},
+
+/* Travel (8) */
+{
+title:"Beach Paradise",
+cat:"Travel",
+src:"https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=1600&q=100"
+},
+{
+title:"Travel Mountains",
+cat:"Travel",
+src:"https://images.unsplash.com/photo-1469474968028-56623f02e42e?auto=format&fit=crop&w=1600&q=100"
+},
+{
+title:"European Street",
+cat:"Travel",
+src:"https://images.unsplash.com/photo-1521295121783-8a321d551ad2?auto=format&fit=crop&w=1600&q=100"
+},
+{
+title:"Desert Adventure",
+cat:"Travel",
+src:"https://images.unsplash.com/photo-1500534623283-312aade485b7?auto=format&fit=crop&w=1600&q=100"
+},
+{
+title:"Island Escape",
+cat:"Travel",
+src:"https://images.unsplash.com/photo-1519046904884-53103b34b206?auto=format&fit=crop&w=1600&q=100"
+},
+{
+title:"Road Trip",
+cat:"Travel",
+src:"https://images.unsplash.com/photo-1500534314209-a25ddb2bd429?auto=format&fit=crop&w=1600&q=100"
+},
+{
+title:"Travel City",
+cat:"Travel",
+src:"https://images.unsplash.com/photo-1476514525535-07fb3b4ae5f1?auto=format&fit=crop&w=1600&q=100"
+},
+{
+title:"Ancient Temple",
+cat:"Travel",
+src:"https://images.unsplash.com/photo-1516483638261-f4dbaf036963?auto=format&fit=crop&w=1600&q=100"
+},
+
+/* Cars (8) */
+{
+title:"Lamborghini",
+cat:"Cars",
+src:"https://images.unsplash.com/photo-1503376780353-7e6692767b70?auto=format&fit=crop&w=1600&q=100"
+},
+{
+title:"Sports Car",
+cat:"Cars",
+src:"https://images.unsplash.com/photo-1492144534655-ae79c964c9d7?auto=format&fit=crop&w=1600&q=100"
+},
+{
+title:"Luxury Supercar",
+cat:"Cars",
+src:"https://images.unsplash.com/photo-1544636331-e26879cd4d9b?auto=format&fit=crop&w=1600&q=100"
+},
+{
+title:"Ferrari",
+cat:"Cars",
+src:"https://images.unsplash.com/photo-1502877338535-766e1452684a?auto=format&fit=crop&w=1600&q=100"
+},
+{
+title:"Porsche",
+cat:"Cars",
+src:"https://images.unsplash.com/photo-1502161254066-6c74afbf07aa?auto=format&fit=crop&w=1600&q=100"
+},
+{
+title:"McLaren",
+cat:"Cars",
+src:"https://images.unsplash.com/photo-1511919884226-fd3cad34687c?auto=format&fit=crop&w=1600&q=100"
+},
+{
+title:"BMW M Series",
+cat:"Cars",
+src:"https://images.unsplash.com/photo-1555215695-3004980ad54e?auto=format&fit=crop&w=1600&q=100"
+},
+{
+title:"Mercedes AMG",
+cat:"Cars",
+src:"https://images.unsplash.com/photo-1617531653332-bd46c24f2068?auto=format&fit=crop&w=1600&q=100"
+},
+
+/* Tech (8) */
+{
+title:"Artificial Intelligence",
+cat:"Tech",
+src:"https://images.unsplash.com/photo-1677442136019-21780ecad995?auto=format&fit=crop&w=1600&q=100"
+},
+{
+title:"Cyber Security",
+cat:"Tech",
+src:"https://images.unsplash.com/photo-1550751827-4bd374c3f58b?auto=format&fit=crop&w=1600&q=100"
+},
+{
+title:"Computer Processor",
+cat:"Tech",
+src:"https://images.unsplash.com/photo-1518770660439-4636190af475?auto=format&fit=crop&w=1600&q=100"
+},
+{
+title:"Programming",
+cat:"Tech",
+src:"https://images.unsplash.com/photo-1515879218367-8466d910aaa4?auto=format&fit=crop&w=1600&q=100"
+},
+{
+title:"Data Center",
+cat:"Tech",
+src:"https://images.unsplash.com/photo-1451187580459-43490279c0fa?auto=format&fit=crop&w=1600&q=100"
+},
+{
+title:"Robotics",
+cat:"Tech",
+src:"https://images.unsplash.com/photo-1485827404703-89b55fcc595e?auto=format&fit=crop&w=1600&q=100"
+},
+{
+title:"Cloud Computing",
+cat:"Tech",
+src:"https://images.unsplash.com/photo-1544197150-b99a580bb7a8?auto=format&fit=crop&w=1600&q=100"
+},
+{
+title:"Future Technology",
+cat:"Tech",
+src:"https://images.unsplash.com/photo-1535378917042-10a22c95931a?auto=format&fit=crop&w=1600&q=100"
+}
+
+];
+
+let currentCategory="All";
+
+function renderGallery(){
+
+const gallery=document.getElementById("gallery");
+const search=document.getElementById("search").value.toLowerCase();
+
+gallery.innerHTML="";
+
+images
+.filter(img =>
+(currentCategory==="All" || img.cat===currentCategory) &&
+img.title.toLowerCase().includes(search)
+)
+.forEach(img=>{
+
+gallery.innerHTML += `
+<div class="card" onclick="openModal('${img.src}')">
+<img src="${img.src}" loading="lazy">
+<div class="info">
+<h3>${img.title}</h3>
+<span class="tag">${img.cat}</span>
+</div>
+</div>
+`;
+
+});
+}
+
+function filterGallery(category){
+currentCategory=category;
+renderGallery();
+}
+
+function openModal(src){
+document.getElementById("modal").style.display="flex";
+document.getElementById("modalImg").src=src;
+}
+
+function closeModal(){
+document.getElementById("modal").style.display="none";
+}
+
+document
+.getElementById("search")
+.addEventListener("input",renderGallery);
+
+renderGallery();
+
+</script>
+
+</body>
+</html>
+```
